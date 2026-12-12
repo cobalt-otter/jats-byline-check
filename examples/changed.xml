@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.2 20190208//EN" "JATS-journalpublishing1.dtd">
+<article dtd-version="1.2" article-type="research-article">
+  <front>
+    <journal-meta>
+      <journal-id journal-id-type="publisher-id">glassbay</journal-id>
+      <issn>0000-0000</issn>
+      <publisher><publisher-name>Glassbay Press</publisher-name></publisher>
+    </journal-meta>
+    <article-meta>
+      <title-group><article-title>Seasonal colors of imaginary tide pools</article-title></title-group>
+      <contrib-group>
+        <contrib contrib-type="author" corresp="yes">
+          <contrib-id contrib-id-type="orcid">https://orcid.org/9999-0000-0000-0027</contrib-id>
+          <name><surname>Orvell</surname><given-names>Teo</given-names></name>
+          <xref ref-type="aff" rid="a">1</xref>
+        </contrib>
+        <contrib contrib-type="author">
+          <contrib-id contrib-id-type="orcid">https://orcid.org/9999-0000-0000-0019</contrib-id>
+          <name><surname>Avelune</surname><given-names>Mira</given-names></name>
+          <xref ref-type="aff" rid="b a">2,1</xref>
+          <xref ref-type="corresp" rid="contact">*</xref>
+        </contrib>
+        <contrib contrib-type="author">
+          <name><surname>Yunori</surname><given-names>Nao</given-names></name>
+          <xref ref-type="aff" rid="a">1</xref>
+        </contrib>
+      </contrib-group>
+      <aff id="a"><label>1</label>Tide Lab, <institution>Glassbay Institute</institution></aff>
+      <aff id="b"><label>2</label>Moss Observatory</aff>
+      <author-notes><corresp id="contact">Contact via Glassbay Press.</corresp></author-notes>
+      <pub-date date-type="pub"><year>2026</year></pub-date>
+    </article-meta>
+  </front>
+</article>

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+
+# Keep personal exports and comparison reports out of the repository.
+*.csv
+*.xml
+*.json
+!examples/authors.csv
+!examples/matching.xml
+!examples/changed.xml
