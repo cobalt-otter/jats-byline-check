@@ -80,6 +80,20 @@ class IdentityTests(unittest.TestCase):
             row = f"Orvell,Teo,{prefix}{SECOND},,no"
             self.assertEqual(list(byline.read_csv(HEADER + row)), [person(identifier=SECOND)])
 
+    def test_orcid_url_case_preserves_namesake_pairing(self):
+        rows = f"Orvell,Teo,HtTp://ORCID.org/{FIRST},,no\nOrvell,Teo,{SECOND},,no"
+        group = "".join(contrib(f'<contrib-id contrib-id-type="orcid">{value}</contrib-id>' + NAME)
+                        for value in (FIRST, "HTTPS://OrCiD.Org/" + SECOND))
+        self.assertEqual(codes(list(byline.read_csv(HEADER + rows)), authors(group)), [])
+
+    def test_only_the_ascii_url_prefix_is_case_insensitive(self):
+        for value in ("https://orcİd.org/" + SECOND, "HTTPS://orcid.org.example/" + SECOND,
+                      "HTTPS://ORCID.ORG/" + SECOND.lower()):
+            with self.subTest(value=value):
+                invalid = person(identifier=value)
+                self.assertEqual(invalid.orcid, value)
+                self.assertEqual(codes([person(identifier=SECOND)], [invalid]), ["orcid_invalid"])
+
     def test_csv_shape(self):
         for raw in ("wrong\n", HEADER + "a,b,,,no,", HEADER + "a,b,,,true", HEADER + "a,,,,no",
                     HEADER + "a,b,,foo||bar,no", HEADER + '"open,b,,,no', HEADER + "a,b"):
@@ -107,6 +121,14 @@ class JatsTests(unittest.TestCase):
         actual = authors(group, aff + '<aff id="b">Moss</aff>')
         expected = list(byline.read_csv(HEADER + 'Orvell,Téo,,"Tide Lab, Glassbay|Moss",no'))
         self.assertEqual(codes(expected, actual), [])
+
+    def test_affiliation_break_separates_words_without_splitting_inline_text(self):
+        unit = "<aff>Ocean<break/><institution>North<italic>bay</italic></institution></aff>"
+        actual = authors(contrib(NAME + unit))
+        expected = list(byline.read_csv(HEADER + "Orvell,Teo,,Ocean Northbay,no"))
+        self.assertEqual(codes(expected, actual), [])
+        joined = list(byline.read_csv(HEADER + "Orvell,Teo,,OceanNorthbay,no"))
+        self.assertEqual(codes(joined, actual), ["affiliations"])
 
     def test_group_affiliation(self):
         aff = '<aff id="a">Moss</aff>'

@@ -53,6 +53,7 @@ class MetadataTests(unittest.TestCase):
 
     def test_mislabeled_orcids_require_review(self):
         for kind, value in (("publisher-id", "https://orcid.org/" + ID),
+                            ("publisher-id", "HTTPS://OrCiD.org/" + ID),
                             ("other", "http://orcid.org/" + ID),
                             (" oCrId ", ID), ("orid", ID)):
             with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, "JATS author 1.*ORCID"):

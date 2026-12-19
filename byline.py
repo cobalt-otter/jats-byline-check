@@ -17,6 +17,7 @@ from xml.parsers import expat
 
 HEADER = ["surname", "given_names", "orcid", "affiliations", "corresponding"]
 MAX_BYTES = 8 * 1024 * 1024
+ORCID_URL_PREFIX = re.compile(r"^https?://orcid\.org/", re.ASCII | re.IGNORECASE)
 
 
 def clean(value):
@@ -53,7 +54,7 @@ class Author:
 
     def __post_init__(self):
         # Keep invalid input verbatim for the report. Validate once per record.
-        bare = re.sub(r"^https?://orcid\.org/", "", self.orcid)
+        bare = ORCID_URL_PREFIX.sub("", self.orcid)
         self.has_valid_orcid = bool(bare) and orcid_valid(bare)
         if self.has_valid_orcid:
             self.orcid = bare
@@ -191,6 +192,8 @@ def content(element):
     def parts(node):
         yield node.text or ""
         for child in node:
+            if child.tag == "break":
+                yield " "
             if child.tag not in ("label", "institution-id"):
                 yield from parts(child)
             yield child.tail or ""
@@ -212,8 +215,7 @@ def read_orcid(item, location):
     if kind == "orcid":
         return value
     # Other ID schemes can have the same digit pattern. Never infer an ORCID from it.
-    orcid_url = value.lower().startswith(("http://orcid.org/", "https://orcid.org/"))
-    if kind in ("ocrid", "orid") or orcid_url:
+    if kind in ("ocrid", "orid") or ORCID_URL_PREFIX.match(value):
         raise ValueError(f'{location} has a possible ORCID under another type. '
                          'Check contrib-id-type="orcid"')
     return None
