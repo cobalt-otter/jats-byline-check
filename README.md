@@ -2,7 +2,7 @@
 
 Compare the author list agreed by coauthors with a JATS XML export before submitting a manuscript. The command reports who moved, whose ORCID changed, which affiliation is linked to the wrong person and which corresponding-author flags differ.
 
-[中文快速上手](#中文快速上手) · [Input rules](#input-rules) · [Related tools](docs/alternatives.md) · [Verification](docs/verification.md) · [MIT](LICENSE)
+[中文快速上手](#中文快速上手) · [Input rules](#input-rules) · [Related tools](docs/alternatives.md) · [Verification](docs/verification.md) · [MITNC-1.0](LICENSE)
 
 ## Quick start
 
@@ -95,3 +95,5 @@ python3 -m unittest discover -s tests -v
 ```
 
 For file comparisons `--json` writes one object to stdout. Each entry in `issues` has a `code`, `author`, 1-based `expected_position` and `actual_position`, and `expected` and `actual` values. A missing side uses `null`. For `order`, the values are ranks among matched authors, while the positions refer to the full lists. On input errors, read `error`. Check the exit code even if `issues` is empty.
+
+本分支中本项目有权授权的原创材料使用 [MITNC-1.0](LICENSE)。已发布的旧版、第三方组件和单独标注许可的快照，均保留各自的原许可。
