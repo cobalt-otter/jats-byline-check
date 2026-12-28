@@ -97,3 +97,8 @@ python3 -m unittest discover -s tests -v
 For file comparisons `--json` writes one object to stdout. Each entry in `issues` has a `code`, `author`, 1-based `expected_position` and `actual_position`, and `expected` and `actual` values. A missing side uses `null`. For `order`, the values are ranks among matched authors, while the positions refer to the full lists. On input errors, read `error`. Check the exit code even if `issues` is empty.
 
 本分支中本项目有权授权的原创材料使用 [MITNC-1.0](LICENSE)。已发布的旧版、第三方组件和单独标注许可的快照，均保留各自的原许可。
+
+
+## Version and optional issue summary (1.1.0)
+
+`--version` prints the tool version and exits 0. Default `--json` output keeps its exact `status` and `issues` keys. Add `--summary` together with `--json` to include `summary` (`{"total": N, "by_code": {...}}`). `--summary` without `--json` returns exit 2. Input files must be regular files (opened non-blocking so FIFOs cannot stall). Exit codes `0`/`1`/`2` and text output are unchanged.
