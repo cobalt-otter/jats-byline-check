@@ -10,6 +10,8 @@ import sys
 import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
+import os
+import stat
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from xml.parsers import expat
@@ -17,6 +19,7 @@ from xml.parsers import expat
 
 HEADER = ["surname", "given_names", "orcid", "affiliations", "corresponding"]
 MAX_BYTES = 8 * 1024 * 1024
+VERSION = "1.1.0"
 ORCID_URL_PREFIX = re.compile(r"^https?://orcid\.org/", re.ASCII | re.IGNORECASE)
 
 
@@ -25,8 +28,17 @@ def clean(value):
 
 
 def read_text(path):
-    with path.open("rb") as source:
-        data = source.read(MAX_BYTES + 1)
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("Expected a regular file at the supplied path")
+        with os.fdopen(fd, "rb") as source:
+            fd = -1
+            data = source.read(MAX_BYTES + 1)
+    finally:
+        if fd >= 0:
+            os.close(fd)
     if len(data) > MAX_BYTES:
         raise ValueError("File exceeds the 8 MiB limit")
     text = data.decode("utf-8-sig")
@@ -463,7 +475,7 @@ def load_authors(path, kind, reader):
     except expat.ExpatError as exc:
         detail = f"Invalid XML ({exc}). Check the indicated location or export again."
     except ValueError as exc:
-        if kind in str(exc):
+        if str(exc).startswith(kind + " input - "):
             raise
         detail = str(exc)
     raise ValueError(f"{kind} input - {detail}") from None
@@ -492,6 +504,9 @@ Exit codes    0 match    1 differences    2 error""")
     parser.add_argument("xml", type=Path, metavar="EXPORT.xml",
                         help="JATS article exported as UTF-8")
     parser.add_argument("--json", action="store_true", help="write one JSON object to stdout")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
+    parser.add_argument("--summary", action="store_true",
+                        help="with --json, also include issue counts grouped by code")
     if not argv:
         parser.print_help(file=sys.stderr)
         return 2
@@ -506,6 +521,8 @@ Exit codes    0 match    1 differences    2 error""")
                                 as_json)
         return report_error(exc, as_json)
 
+    if args.summary and not args.json:
+        return report_error("--summary requires --json.", False)
     try:
         expected = load_authors(args.csv, "CSV", read_csv)
         actual = load_authors(args.xml, "JATS", read_xml)
@@ -514,7 +531,15 @@ Exit codes    0 match    1 differences    2 error""")
         return report_error(exc, args.json)
 
     if args.json:
-        print(json.dumps(dict(status="differences" if issues else "match", issues=issues)))
+        by_code = {}
+        for issue in issues:
+            code = issue["code"]
+            by_code[code] = by_code.get(code, 0) + 1
+        summary = {"total": len(issues), "by_code": dict(sorted(by_code.items()))}
+        payload = dict(status="differences" if issues else "match", issues=issues)
+        if args.summary:
+            payload["summary"] = summary
+        print(json.dumps(payload))
     elif not issues:
         noun = "author" if len(expected) == 1 else "authors"
         print(f"Match ({len(expected)} {noun})")
